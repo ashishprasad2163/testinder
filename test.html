@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>TT · Tinder Cards Quiz (Mobile)</title>
+<meta name="theme-color" content="#0b121b" />
+<style>
+  :root{
+    --brand:#20a397; --accent:#2fd1bf; --bg:#0b121b; --text:#eaf1ff; --muted:#9ab0c9;
+    --safe-top: env(safe-area-inset-top); --safe-bottom: env(safe-area-inset-bottom);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Arial}
+  body{overscroll-behavior-y:none}
+  .app{height:100dvh;padding:calc(8px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
+       display:flex;flex-direction:column;gap:10px}
+  header{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 6px rgba(32,163,151,.18)}
+  .bar{height:6px;border-radius:999px;background:#172131;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .25s ease}
+  .questionTitle{font-size:18px;margin:6px 2px 0;color:#d9e8ff}
+  .sub{font-size:12px;color:var(--muted);margin:2px 2px 6px}
+  .stage{
+    position:relative; flex:1; min-height:0; margin-top:6px;
+  }
+  .deck{
+    position:relative; height:100%; width:100%;
+  }
+  .card{
+    position:absolute; left:0; right:0; margin:auto; width:min(92vw, 470px); height:64dvh;
+    background:linear-gradient(180deg,#182235,#0f1726); border:1px solid rgba(255,255,255,.08);
+    border-radius:18px; box-shadow:0 18px 40px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.06);
+    overflow:hidden; user-select:none; touch-action:none;
+  }
+  .cardBg{
+    height:52%; background:
+      radial-gradient(120px 80px at 20% 10%, #213453 0%, transparent 70%),
+      radial-gradient(140px 80px at 80% 0%, #2a5a7a 0%, transparent 70%),
+      linear-gradient(180deg,#2b4d66,#1a2a3f);
+  }
+  .cardBody{padding:12px}
+  .label{font-size:18px;font-weight:800;line-height:1.25}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .badge{
+    position:absolute; top:10px; left:10px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:12px;
+    border:1px solid rgba(255,255,255,.18); background:#0f1626aa; backdrop-filter: blur(6px);
+  }
+  .stamp{
+    position:absolute; top:14px; right:14px; font-weight:900; font-size:14px; padding:6px 10px; border-radius:8px; opacity:0;
+    transform:rotate(8deg); border:2px solid; letter-spacing:.5px;
+  }
+  .stamp.like{color:#0d2c22; border-color:#11d1a7; background:#7bffe7}
+  .stamp.nope{color:#361416; border-color:#ff7b8b; background:#ffd7dc}
+  .controls{display:flex;justify-content:center;gap:16px;margin-top:10px}
+  .ctrl{
+    width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:22px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.12); background:#141d2e; color:#dbeaff;
+    box-shadow:0 6px 20px rgba(0,0,0,.35);
+  }
+  .ctrl.like{background:linear-gradient(90deg,var(--brand),var(--accent));color:#082019}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+  .chip{padding:6px 10px;border-radius:999px;background:#20283a;border:1px solid rgba(255,255,255,.08);font-size:12px;color:#cfe3ff}
+  .resGrid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+  .tile{border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden;background:#1a2436}
+  .ph{height:88px;background:
+    radial-gradient(120px 70px at 20% 20%, #1e2f46 0%, transparent 70%),
+    radial-gradient(140px 80px at 80% 0%, #244665 0%, transparent 70%),
+    linear-gradient(180deg,#284b64,#1a2a3f)}
+  .tile h4{font-size:13px;margin:8px 10px 10px}
+  .cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  a.link{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+  .link.primary{background:linear-gradient(90deg,var(--brand),var(--accent));color:#041014;padding:12px 16px;border-radius:999px;font-weight:800}
+  .link.ghost{padding:12px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--text)}
+  .muted{color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><span class="dot"></span> TT Quiz</div>
+      <div id="stepText" class="muted">Step 1/5</div>
+    </header>
+    <div class="bar"><i id="barFill"></i></div>
+
+    <div class="questionTitle" id="qTitle">Who are you traveling with?</div>
+    <div class="sub" id="qSub">Swipe right to choose · left to pass</div>
+
+    <section class="stage">
+      <div class="deck" id="deck"></div>
+    </section>
+
+    <div class="controls">
+      <button class="ctrl nope" id="btnNope" aria-label="Pass">✖</button>
+      <button class="ctrl like" id="btnLike" aria-label="Choose">❤</button>
+    </div>
+
+    <div class="muted">TripTinder</div>
+  </div>
+
+<script>
+  // QUIZ: each question becomes a deck of swipeable option cards.
+  const QUIZ = [
+    {name:"trip_type", title:"Who are you traveling with?", sub:"Swipe right to choose · left to pass", options:[
+      {label:"Partner ❤️", value:"romantic"}, {label:"Family 👨‍👩‍👧‍👦", value:"family"},
+      {label:"Friends 👫", value:"friends"}, {label:"Solo ✈️", value:"solo"}
+    ]},
+    {name:"vibe", title:"Pick your travel vibe", sub:"One good swipe is enough", options:[
+      {label:"Relaxed & Peaceful", value:"leisure"}, {label:"Adventure & Thrill", value:"adventure"},
+      {label:"Nature & Hills", value:"nature"}, {label:"Luxury & Comfort", value:"luxury"}
+    ]},
+    {name:"preferred_setting", title:"Wake up tomorrow… where?", sub:"Picture it, then swipe", options:[
+      {label:"Beach 🏖️", value:"beach"}, {label:"Mountains 🏔️", value:"mountains"},
+      {label:"Lake 🌅", value:"lakeside"}, {label:"City 🌇", value:"city"}
+    ]},
+    {name:"duration", title:"How long is the escape?", sub:"Roughly is fine", options:[
+      {label:"2–3 days (Weekend)", value:"3"}, {label:"4–5 days", value:"5"},
+      {label:"A week", value:"7"}, {label:"> 1 week", value:"10+"}
+    ]},
+    {name:"consent", title:"Show packages matching your vibe?", sub:"We’ll first show ideas, then you decide", options:[
+      {label:"Yes, show packages ✨", value:"yes"}, {label:"Just explore 👀", value:"explore"}
+    ], isFinal:true}
+  ];
+
+  const state = { step:0, answers:{}, optIndex:0 };
+  const $deck = document.getElementById('deck');
+  const $title = document.getElementById('qTitle');
+  const $sub = document.getElementById('qSub');
+  const $bar = document.getElementById('barFill');
+  const $stepText = document.getElementById('stepText');
+  const $btnNope = document.getElementById('btnNope');
+  const $btnLike = document.getElementById('btnLike');
+
+  function progress(){
+    const t=QUIZ.length, c=Math.min(state.step+1,t);
+    $bar.style.width=(c/t*100)+'%'; $stepText.textContent = (state.step<t?`Step ${c}/${t}`:'Results');
+  }
+
+  function setQuestionUI(){
+    const q=QUIZ[state.step];
+    $title.textContent=q.title;
+    $sub.textContent=q.sub || 'Swipe right to choose · left to pass';
+  }
+
+  function renderDeck(){
+    $deck.innerHTML='';
+    const q = QUIZ[state.step];
+    // create cards for remaining options starting from state.optIndex
+    const options = q.options.slice(state.optIndex);
+    options.forEach((opt, i)=>{
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.zIndex = (100 - i);
+      // stack offset
+      const dy = i*8, sc = 1 - i*0.03, op = i===0?1:0.85;
+      card.style.transform = `translateY(${dy}px) scale(${sc})`;
+      card.style.opacity = op;
+
+      card.innerHTML = `
+        <div class="badge">${i===0?'Top pick':`Option ${state.optIndex+i+1}`}</div>
+        <div class="stamp like">LIKE</div>
+        <div class="stamp nope">NOPE</div>
+        <div class="cardBg" aria-hidden="true"></div>
+        <div class="cardBody">
+          <div class="label">${opt.label}</div>
+          <div class="hint">Swipe → to choose · ← to pass</div>
+        </div>
+      `;
+      attachSwipe(card, opt);
+      $deck.appendChild(card);
+    });
+    progress();
+    setQuestionUI();
+  }
+
+  function accept(opt){
+    const key = QUIZ[state.step].name;
+    state.answers[key]=opt.value;
+    // next question
+    state.step++;
+    state.optIndex=0;
+    if(state.step>=QUIZ.length){ return showResults(); }
+    renderDeck();
+  }
+
+  function pass(){
+    const q = QUIZ[state.step];
+    state.optIndex++;
+    if(state.optIndex >= q.options.length){
+      // none chosen; fallback to first option
+      state.optIndex = 0;
+      // proceed anyway (skip logic)
+      accept(q.options[0]);
+      return;
+    }
+    renderDeck();
+  }
+
+  // Touch/gesture on top card only
+  function attachSwipe(card, opt){
+    let startX=0, startY=0, curX=0, curY=0, dragging=false;
+    const likeStamp = card.querySelector('.stamp.like');
+    const nopeStamp = card.querySelector('.stamp.nope');
+
+    const onStart = (x,y)=>{
+      dragging=true; startX=x; startY=y; curX=x; curY=y;
+      card.style.transition='none';
+    };
+    const onMove = (x,y)=>{
+      if(!dragging) return;
+      curX=x; curY=y;
+      const dx=curX-startX, dy=curY-startY;
+      const rot=dx*0.06;
+      const amp=Math.min(1, Math.abs(dx)/120);
+      card.style.transform=`translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
+      likeStamp.style.opacity = dx>0 ? Math.min(1, (dx-20)/80) : 0;
+      nopeStamp.style.opacity = dx<0 ? Math.min(1, (-dx-20)/80) : 0;
+    };
+    const onEnd = ()=>{
+      if(!dragging) return;
+      dragging=false;
+      const dx=curX-startX;
+      if(dx>100){ // LIKE
+        fling(card, +1, ()=>accept(opt));
+      } else if(dx<-100){ // NOPE
+        fling(card, -1, pass);
+      } else {
+        // reset
+        card.style.transition='transform .22s ease';
+        card.style.transform='translate(0,0) rotate(0)';
+        likeStamp.style.opacity=0; nopeStamp.style.opacity=0;
+      }
+    };
+
+    // listeners
+    const ts = e=>onStart(e.touches[0].clientX, e.touches[0].clientY);
+    const tm = e=>onMove(e.touches[0].clientX, e.touches[0].clientY);
+    const te = onEnd;
+    card.addEventListener('touchstart', ts, {passive:true});
+    card.addEventListener('touchmove', tm, {passive:true});
+    card.addEventListener('touchend', te);
+
+    // mouse (desktop test)
+    const ms = e=>onStart(e.clientX, e.clientY);
+    const mm = e=>onMove(e.clientX, e.clientY);
+    const me = onEnd;
+    card.addEventListener('mousedown', ms);
+    window.addEventListener('mousemove', mm);
+    window.addEventListener('mouseup', me);
+
+    // fallback buttons only act on the topmost card
+    if(opt===QUIZ[state.step].options[state.optIndex]){
+      $btnLike.onclick = ()=>fling(card,+1,()=>accept(opt));
+      $btnNope.onclick = ()=>fling(card,-1,pass);
+    }
+  }
+
+  function fling(card, dir, cb){
+    card.style.transition='transform .25s ease, opacity .25s ease';
+    card.style.transform=`translate(${dir*500}px, -40px) rotate(${dir*18}deg)`;
+    card.style.opacity='0';
+    setTimeout(()=>cb && cb(), 210);
+  }
+
+  // RESULTS
+  function suggest(a){
+    const pool = [
+      {title:"Maldives", match:{preferred_setting:"beach", trip_type:"romantic"}},
+      {title:"Bali", match:{preferred_setting:"beach"}},
+      {title:"Kerala Backwaters", match:{preferred_setting:"lakeside"}},
+      {title:"Manali & Rohtang", match:{preferred_setting:"mountains"}},
+      {title:"Kashmir (Gulmarg)", match:{preferred_setting:"mountains"}},
+      {title:"Udaipur", match:{vibe:"luxury"}},
+      {title:"Andaman", match:{preferred_setting:"beach", vibe:"leisure"}},
+      {title:"Dubai", match:{preferred_setting:"city", vibe:"luxury"}},
+      {title:"Singapore", match:{preferred_setting:"city"}},
+      {title:"Sikkim", match:{vibe:"nature", preferred_setting:"mountains"}},
+    ];
+    const s=pool.map(d=>{
+      let sc=0;
+      if(d.match.trip_type===a.trip_type) sc+=2;
+      if(d.match.vibe===a.vibe) sc+=2;
+      if(d.match.preferred_setting===a.preferred_setting) sc+=3;
+      return {...d, sc};
+    }).sort((x,y)=>y.sc-x.sc);
+    const out=[], seen=new Set();
+    for(const x of s){ if(!seen.has(x.title)){ out.push(x); seen.add(x.title); if(out.length===4) break; } }
+    return out.length? out: pool.slice(0,4);
+  }
+
+  function showResults(){
+    // replace deck area with results
+    const a=state.answers;
+    const picks=suggest(a);
+    const params=new URLSearchParams({theme:a.vibe||'',tripType:a.trip_type||'',setting:a.preferred_setting||'',duration:a.duration||''}).toString();
+    $title.textContent = "Great picks for you ✨";
+    $sub.textContent = "";
+    $deck.innerHTML = `
+      <div class="chips">
+        ${Object.entries(a).filter(([k])=>k!=='consent').map(([k,v])=>`<span class="chip">${k.replace('_',' ')}: <b>${v}</b></span>`).join('')}
+      </div>
+      <div class="resGrid">
+        ${picks.map(d=>`<div class="tile"><div class="ph"></div><h4>${d.title}</h4></div>`).join('')}
+      </div>
+      <div class="cta">
+        <a class="link primary" href="/packages?${params}">Show Packages</a>
+        <a class="link ghost" href="/lead?${params}">Plan My Trip</a>
+        <a class="link ghost" href="#" id="restart">↺ Restart</a>
+      </div>
+      <p class="muted">POC</p>
+    `;
+    $stepText.textContent = "Results"; $bar.style.width = '100%';
+    document.getElementById('restart').onclick = ()=>{
+      state.step=0; state.answers={}; state.optIndex=0; renderDeck();
+    };
+  }
+
+  // init
+  renderDeck();
+</script>
+</body>
+</html>
